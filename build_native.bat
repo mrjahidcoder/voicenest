@@ -20,6 +20,7 @@ echo Compiling Native 64-bit VoiceNest.exe (Ultra Mode)...
   "%~dp0native-windows\Win32Typer.cs" ^
   "%~dp0native-windows\Win32Stealth.cs" ^
   "%~dp0native-windows\HotkeyHook.cs" ^
+  "%~dp0native-windows\WakeWordEngine.cs" ^
   "%~dp0native-windows\FloatingHud.cs" ^
   "%~dp0native-windows\DashboardForm.cs" ^
   "%~dp0native-windows\Program.cs"

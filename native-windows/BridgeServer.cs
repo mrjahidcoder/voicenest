@@ -262,7 +262,7 @@ namespace AIStudioVoiceTyper
                 Dictionary<string, object> hello = new Dictionary<string, object>();
                 hello["type"] = "hello";
                 hello["app"] = "VoiceNest";
-                hello["version"] = "2.2.0";
+                hello["version"] = "2.3.0";
                 session.SendJson(hello);
 
                 NotifyConnectionChanged(true);

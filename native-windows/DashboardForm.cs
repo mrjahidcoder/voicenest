@@ -14,6 +14,8 @@ namespace AIStudioVoiceTyper
         public string MicPermission;
         public bool IsDedicated;
         public bool IsStealthHidden;
+        public bool WakeWordActive;
+        public string WakeWordStatus;
         public string VoiceState;
         public int Port;
         public int LastAiMs;
@@ -62,6 +64,7 @@ namespace AIStudioVoiceTyper
         private CheckBox _soundChk;
         private CheckBox _alwaysPillChk;
         private CheckBox _stealthModeChk;
+        private CheckBox _wakeWordChk;
         private FlowLayoutPanel _historyPanel;
         private bool _loadingUi;
 
@@ -197,7 +200,7 @@ namespace AIStudioVoiceTyper
             scard.Controls.Add(folderBtn);
 
             // Settings Card
-            Panel cfgCard = MakeCard(16, 204, 590, 266);
+            Panel cfgCard = MakeCard(16, 204, 590, 294);
             cfgCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             root.Controls.Add(cfgCard);
 
@@ -237,9 +240,10 @@ namespace AIStudioVoiceTyper
             _keepClipChk = AddCheck(cfgCard, "Keep transcript on clipboard", 300, 168);
             _alwaysPillChk = AddCheck(cfgCard, "Always show compact floating mic pill", 14, 198);
             _stealthModeChk = AddCheck(cfgCard, "Stealth Invisible Backend (hide background window from screen & taskbar)", 14, 228);
+            _wakeWordChk = AddCheck(cfgCard, "Always Listen — Say \"Hey Google\" to Start & Stop (100% Offline)", 14, 258);
 
             // History Card
-            Panel hCard = MakeCard(16, 482, 590, 206);
+            Panel hCard = MakeCard(16, 510, 590, 178);
             hCard.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             root.Controls.Add(hCard);
 
@@ -371,6 +375,7 @@ namespace AIStudioVoiceTyper
                 _soundChk.Checked = cfg.sound_feedback;
                 _alwaysPillChk.Checked = cfg.always_show_pill;
                 _stealthModeChk.Checked = cfg.stealth_mode;
+                _wakeWordChk.Checked = cfg.wake_word_enabled;
             }
             finally
             {
@@ -397,6 +402,7 @@ namespace AIStudioVoiceTyper
             cfg.sound_feedback = _soundChk.Checked;
             cfg.always_show_pill = _alwaysPillChk.Checked;
             cfg.stealth_mode = _stealthModeChk.Checked;
+            cfg.wake_word_enabled = _wakeWordChk.Checked;
             cfg.auto_wake_window = false;
 
             ConfigStore.SetAutoStart(_autoStartChk.Checked, _exePath);
@@ -418,13 +424,15 @@ namespace AIStudioVoiceTyper
                 string tabKind = st.IsDedicated
                     ? (st.IsStealthHidden ? "Stealth Hidden ✓" : "Dedicated Window")
                     : "Active Tab";
-                _detailLbl.Text = string.Format("Bridge: ws://127.0.0.1:{0} · Backend: {1} · Mic: {2}", st.Port, tabKind, st.MicPermission);
+                string ww = string.IsNullOrEmpty(st.WakeWordStatus) ? "Off" : st.WakeWordStatus;
+                _detailLbl.Text = string.Format("Backend: {0} · Mic: {1} · Wake Word: {2}", tabKind, st.MicPermission, ww);
             }
             else if (st.Connected)
             {
                 _dotLbl.ForeColor = AmberCol;
                 _statusLbl.Text = "VoiceNest Extension Connected — Standby";
-                _detailLbl.Text = "Press your hotkey anytime — voice engine runs invisibly in background.";
+                string ww = string.IsNullOrEmpty(st.WakeWordStatus) ? "Off" : st.WakeWordStatus;
+                _detailLbl.Text = "Say \"Hey Google\" or press your hotkey · Wake Word: " + ww;
             }
             else
             {

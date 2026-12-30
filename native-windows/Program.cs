@@ -27,12 +27,14 @@ namespace AIStudioVoiceTyper
 
         private BridgeServer _bridge;
         private GlobalHotkeyHook _hook;
+        private WakeWordEngine _wakeWord;
         private FloatingHud _hud;
         private DashboardForm _dashboard;
         private NotifyIcon _tray;
         private ContextMenuStrip _trayMenu;
         private ToolStripMenuItem _menuStatus;
         private ToolStripMenuItem _menuToggle;
+        private ToolStripMenuItem _menuWakeWord;
         private ToolStripMenuItem _menuStealthToggle;
         private ToolStripMenuItem _menuAlwaysPill;
         private ToolStripMenuItem _menuAutoStart;
@@ -53,6 +55,7 @@ namespace AIStudioVoiceTyper
         private IntPtr _targetHwnd = IntPtr.Zero;
         private string _targetTitle = "";
         private int _nudgedSessionId;
+        private bool _sessionUsedWakeWord;
         private int _lastAiMs;
         private int _lastPasteMs;
         private bool _shuttingDown;
@@ -113,6 +116,13 @@ namespace AIStudioVoiceTyper
                 delegate { return _voiceState == "starting" || _voiceState == "recording" || _voiceState == "transcribing"; });
             _hook.Install();
 
+            string wakeDir = Path.Combine(appDir, "wakeword");
+            _wakeWord = new WakeWordEngine(wakeDir, OnWakeWordTriggered, OnWakeWordStatusChanged);
+            if (_cfg.wake_word_enabled && _wakeWord.IsInstalled)
+            {
+                _wakeWord.StartAsync();
+            }
+
             _watchdog = new System.Windows.Forms.Timer();
             _watchdog.Interval = 1000;
             _watchdog.Tick += WatchdogTick;
@@ -148,6 +158,16 @@ namespace AIStudioVoiceTyper
             _menuToggle = new ToolStripMenuItem("Start Voice Typing");
             _menuToggle.Click += delegate { ToggleVoice(); };
             _trayMenu.Items.Add(_menuToggle);
+
+            _menuWakeWord = new ToolStripMenuItem("Always Listen (\"Hey Google\")");
+            _menuWakeWord.CheckOnClick = false;
+            _menuWakeWord.Click += delegate
+            {
+                _cfg.wake_word_enabled = !_cfg.wake_word_enabled;
+                OnSaveConfig(_cfg);
+                _dashboard.SyncFromConfig();
+            };
+            _trayMenu.Items.Add(_menuWakeWord);
 
             _menuStealthToggle = new ToolStripMenuItem("Show Setup Window (Login / Mic)");
             _menuStealthToggle.Click += delegate { ToggleStealthBackendWindow(); };
@@ -246,6 +266,8 @@ namespace AIStudioVoiceTyper
             s.MicPermission = _micPermission;
             s.IsDedicated = _isDedicated;
             s.IsStealthHidden = Win32Stealth.IsAlreadyCloaked(_stealthHwnd);
+            s.WakeWordActive = _wakeWord != null && _wakeWord.IsRunning;
+            s.WakeWordStatus = _wakeWord != null ? _wakeWord.StatusText : "Off";
             s.VoiceState = _voiceState;
             s.Port = _cfg.port;
             s.LastAiMs = _lastAiMs;
@@ -258,12 +280,15 @@ namespace AIStudioVoiceTyper
             HotkeyPreset p = ConfigStore.GetPreset(_cfg.hotkey_preset);
             Dictionary<string, object> d = new Dictionary<string, object>();
             d["app"] = "VoiceNest";
-            d["version"] = "2.2.0";
+            d["version"] = "2.3.0";
             d["connected"] = _extConnected;
             d["tab_ready"] = _tabReady;
             d["mic_permission"] = _micPermission;
             d["is_dedicated"] = _isDedicated;
             d["stealth_hidden"] = Win32Stealth.IsAlreadyCloaked(_stealthHwnd);
+            d["wake_word_enabled"] = _cfg.wake_word_enabled;
+            d["wake_word_active"] = _wakeWord != null && _wakeWord.IsRunning;
+            d["wake_word_status"] = _wakeWord != null ? _wakeWord.StatusText : "Off";
             d["voice_state"] = _voiceState;
             d["hotkey_label"] = p.Label;
             d["settle_ms"] = _cfg.settle_ms;
@@ -281,13 +306,43 @@ namespace AIStudioVoiceTyper
             _dashboard.Activate();
         }
 
+        private void OnWakeWordTriggered()
+        {
+            OnUi(delegate
+            {
+                if (_voiceState == "recording" || _voiceState == "starting")
+                {
+                    _sessionUsedWakeWord = true;
+                    StopVoice();
+                }
+                else if (_voiceState == "idle")
+                {
+                    _sessionUsedWakeWord = true;
+                    StartVoice();
+                }
+            });
+        }
+
+        private void OnWakeWordStatusChanged(string status)
+        {
+            OnUi(delegate
+            {
+                RefreshTray();
+                if (_dashboard.Visible) _dashboard.RefreshStatus();
+            });
+        }
+
         // --- Voice Actions ---
 
         public void ToggleVoice()
         {
             if (_voiceState == "recording" || _voiceState == "starting") StopVoice();
             else if (_voiceState == "transcribing") CancelVoice();
-            else StartVoice();
+            else
+            {
+                _sessionUsedWakeWord = false;
+                StartVoice();
+            }
         }
 
         public void StartVoice()
@@ -560,6 +615,12 @@ namespace AIStudioVoiceTyper
                 int sid = GetInt(msg, "sessionId", -1);
                 if (sid >= 0 && sid != _sessionId) return;
                 string text = GetStr(msg, "text", "").Trim();
+                // Always strip trailing/leading "Hey Google" / "হে গুগল" when wake word is enabled or triggered
+                if (_sessionUsedWakeWord || _cfg.wake_word_enabled)
+                {
+                    text = WakeWordEngine.StripWakePhrase(text);
+                }
+                _sessionUsedWakeWord = false;
                 bool alreadyInBox = GetBool(msg, "alreadyInFocusedBox");
                 int aiMs = GetInt(msg, "transcribeMs", 0);
                 if (aiMs <= 0 && _sessionStartedTick > 0)
@@ -687,6 +748,11 @@ namespace AIStudioVoiceTyper
                 _userRequestedVisibleBackend = false;
                 Win32Stealth.CloakWindow(_stealthHwnd);
             }
+            if (_wakeWord != null)
+            {
+                if (_cfg.wake_word_enabled && !_wakeWord.IsRunning) _wakeWord.StartAsync();
+                else if (!_cfg.wake_word_enabled && _wakeWord.IsRunning) _wakeWord.Stop();
+            }
             RefreshTray();
         }
 
@@ -740,6 +806,13 @@ namespace AIStudioVoiceTyper
                 : ("Start VoiceNest  [" + p.ShortKey + "]");
             _menuAlwaysPill.Checked = _cfg.always_show_pill;
             _menuAutoStart.Checked = ConfigStore.IsAutoStartEnabled();
+            if (_menuWakeWord != null)
+            {
+                _menuWakeWord.Checked = _cfg.wake_word_enabled && _wakeWord != null && _wakeWord.IsRunning;
+                _menuWakeWord.Text = (_wakeWord != null && !_wakeWord.IsInstalled)
+                    ? "Always Listen (\"Hey Google\") — Pack Missing"
+                    : "Always Listen (\"Hey Google\")";
+            }
             if (_menuStealthToggle != null)
             {
                 bool hidden = Win32Stealth.IsAlreadyCloaked(_stealthHwnd);
@@ -795,6 +868,7 @@ namespace AIStudioVoiceTyper
                 Win32Stealth.CloseWindow(_stealthHwnd);
             }
             try { _hook.Dispose(); } catch { }
+            try { if (_wakeWord != null) _wakeWord.Dispose(); } catch { }
             try { _bridge.Stop(); } catch { }
             try { _tray.Visible = false; _tray.Dispose(); } catch { }
             try { _hud.Dispose(); } catch { }

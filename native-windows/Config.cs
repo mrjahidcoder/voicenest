@@ -44,6 +44,7 @@ namespace AIStudioVoiceTyper
         public bool always_show_pill;
         public bool auto_wake_window;
         public bool stealth_mode;
+        public bool wake_word_enabled;
         public int hud_x;
         public int hud_y;
 
@@ -59,6 +60,7 @@ namespace AIStudioVoiceTyper
             always_show_pill = false;
             auto_wake_window = false;
             stealth_mode = true;
+            wake_word_enabled = true;
             hud_x = -1;
             hud_y = -1;
         }
@@ -122,6 +124,7 @@ namespace AIStudioVoiceTyper
                     if (dict.ContainsKey("always_show_pill") && dict["always_show_pill"] != null) cfg.always_show_pill = Convert.ToBoolean(dict["always_show_pill"]);
                     if (dict.ContainsKey("auto_wake_window") && dict["auto_wake_window"] != null) cfg.auto_wake_window = Convert.ToBoolean(dict["auto_wake_window"]);
                     if (dict.ContainsKey("stealth_mode") && dict["stealth_mode"] != null) cfg.stealth_mode = Convert.ToBoolean(dict["stealth_mode"]);
+                    if (dict.ContainsKey("wake_word_enabled") && dict["wake_word_enabled"] != null) cfg.wake_word_enabled = Convert.ToBoolean(dict["wake_word_enabled"]);
                     if (dict.ContainsKey("hud_x") && dict["hud_x"] != null) cfg.hud_x = Convert.ToInt32(dict["hud_x"]);
                     if (dict.ContainsKey("hud_y") && dict["hud_y"] != null) cfg.hud_y = Convert.ToInt32(dict["hud_y"]);
                 }

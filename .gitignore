@@ -5,6 +5,7 @@
 **/assets/live/orders_ver.json
 
 # Legacy / local build artifacts
+wakeword/
 windows-app/
 build_exe.bat
 Start Voice Typer.vbs

@@ -1,6 +1,6 @@
 # VoiceNest
 
-Fast, stealth, system-wide **Bangla & English voice typing** for Windows — speak anywhere (Notepad, Word, VS Code, Chrome, WhatsApp, Facebook, or any app) and VoiceNest types directly into your active cursor.
+Fast, stealth, system-wide **Bangla & English voice typing** for Windows — speak anywhere (Notepad, Word, VS Code, Chrome, WhatsApp, Facebook, or any app) using either **Hands-Free `"Hey Google"`** or a **Global Hotkey**, and VoiceNest types directly into your active cursor.
 
 ---
 
@@ -8,9 +8,10 @@ Fast, stealth, system-wide **Bangla & English voice typing** for Windows — spe
 
 | File / Folder | Purpose |
 |---|---|
-| `VoiceNest.exe` | Standalone 64-bit native Windows app (74 KB — no Python or extra runtime required) |
+| `VoiceNest.exe` | Standalone 64-bit native Windows app (84 KB — no Python or extra runtime required) |
 | `VoiceNest-Extension.zip` | Ready-to-extract Chrome Extension package |
 | `chrome-extension/` | Unpacked Chrome Extension folder (load directly in Chrome) |
+| `setup_wakeword.bat` | 1-click installer for the 100% offline `"Hey Google"` wake-word pack (~52 MB) |
 | `native-windows/` & `build_native.bat` | Full native C# source code and 1-second Windows rebuilder |
 
 > Both **`VoiceNest.exe`** (Windows app) and the **VoiceNest Chrome Extension** are required to work together.
@@ -28,10 +29,14 @@ Fast, stealth, system-wide **Bangla & English voice typing** for Windows — spe
 3. Click **Load unpacked** and select the **`chrome-extension`** folder (or extract `VoiceNest-Extension.zip` and select that folder).
 4. Make sure you are signed into [Google AI Studio](https://aistudio.google.com/) in Chrome and have granted **Microphone** permission once.
 
-### Step 3 — Run VoiceNest on Windows
+### Step 3 — Enable Hands-Free `"Hey Google"` (Optional, Recommended)
+- Double-click **`setup_wakeword.bat`** once to download the official offline Vosk runtime & English wake-word model into the local `wakeword\` folder.
+- Runs **100% offline** (~1% CPU, zero internet, zero Chrome mic conflict).
+
+### Step 4 — Run VoiceNest on Windows
 1. Double-click **`VoiceNest.exe`**.
 2. VoiceNest runs quietly in your **Windows System Tray** (bottom-right near the clock).
-3. Click the **VoiceNest** tray icon to open the Dashboard and confirm the status shows **VoiceNest Ready**.
+3. Click the **VoiceNest** tray icon to open the Dashboard and confirm the status shows **VoiceNest Ready** (and **Wake Word: Listening for "Hey Google" ✓** if installed).
    - *(Optional)* Enable **Start automatically with Windows** in the Dashboard or tray menu.
    - *(First time only)* If microphone permission is not granted yet, click **Show Setup Window**, allow Microphone once, then click **Hide to Stealth**.
 
@@ -39,12 +44,18 @@ Fast, stealth, system-wide **Bangla & English voice typing** for Windows — spe
 
 ## How to Use
 
+### Mode 1 — Hands-Free `"Hey Google"` (No Keyboard Needed)
 1. Click into any text box on Windows (**Notepad, Word, VS Code, Browser, WhatsApp, Messenger**, etc.).
-2. Press **`Ctrl + Alt + V`** → speak naturally in **Bangla**, **English**, or **Banglish**.
-3. Press **`Ctrl + Alt + V`** again → VoiceNest instantly types the text into your cursor.
-4. Press **`Esc`** anytime while listening or transcribing to cancel.
+2. Say **`"Hey Google"`** → wait for the subtle chime / red floating pill.
+3. Speak naturally in **Bangla**, **English**, or **Banglish**.
+4. Say **`"Hey Google"`** again → VoiceNest stops listening, strips the closing `"Hey Google"` automatically, and types your clean text into your cursor.
 
-### Shortcut Modes (Changeable in Dashboard)
+### Mode 2 — Global Hotkey
+1. Press **`Ctrl + Alt + V`** → speak in **Bangla**, **English**, or **Banglish**.
+2. Press **`Ctrl + Alt + V`** again → VoiceNest types into your active cursor.
+3. Press **`Esc`** anytime while listening or transcribing to cancel.
+
+### Available Shortcut Presets (Changeable in Dashboard)
 - `Ctrl + Alt + V` — Toggle *(default)*
 - `Ctrl + Shift + Space` — Toggle
 - `F9` — Toggle
@@ -56,6 +67,7 @@ Fast, stealth, system-wide **Bangla & English voice typing** for Windows — spe
 
 ## Key Features
 
+- **100% Offline Hands-Free Wake Word (`"Hey Google"`)** — native Win32 `winmm.dll` + `libvosk.dll` grammar-constrained detection with automatic Bangla/English trailing wake-phrase removal.
 - **System-Wide Bangla & English Unicode Typing** — works without Avro or Bijoy active, automatically restoring your clipboard asynchronously (~2ms paste).
 - **Stealth Background Mode** — keeps the backend window hidden from your desktop, Taskbar, and `Alt + Tab`.
 - **Non-Focus Floating Pill HUD** — sleek 60 FPS glassmorphic status pill (`WS_EX_NOACTIVATE`) that never steals cursor focus.
