@@ -1,0 +1,17 @@
+# Permanent exclusions
+**/.well-known/**
+**/tmp_sessions/**
+**/uploads/**
+**/assets/live/orders_ver.json
+
+# Legacy / local build artifacts
+windows-app/
+build_exe.bat
+Start Voice Typer.vbs
+Start Voice Typer (Console).bat
+__pycache__/
+*.pyc
+*.pyo
+*.tmp
+.DS_Store
+Thumbs.db

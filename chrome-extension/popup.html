@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VoiceNest</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      background: #0b1120;
+      color: #f8fafc;
+      font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+      padding: 14px;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #fbbf24;
+    }
+    .badge.ok { background: rgba(16,185,129,.18); color: #34d399; }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 3px 0;
+    }
+    .muted { color: #94a3b8; }
+    .val { font-weight: 600; }
+    .val.ok { color: #34d399; }
+    .val.warn { color: #fbbf24; }
+    .val.err { color: #f87171; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: 600 12px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-sec { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .port-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    input[type="number"] {
+      width: 90px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="title">VoiceNest</div>
+    <span id="wsBadge" class="badge">Disconnected</span>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="muted">Desktop App</span><span id="wsState" class="val warn">Connecting…</span></div>
+    <div class="row"><span class="muted">Voice Engine</span><span id="tabState" class="val warn">Standby</span></div>
+    <div class="row"><span class="muted">Microphone</span><span id="micState" class="val">Unknown</span></div>
+    <div class="row"><span class="muted">Backend</span><span id="modeState" class="val">—</span></div>
+  </div>
+
+  <div class="actions">
+    <button id="openWinBtn" class="btn-primary">Open Setup Window (Login / Mic)</button>
+    <button id="reconnectBtn" class="btn-sec">Reconnect</button>
+  </div>
+
+  <div class="card">
+    <div class="port-row">
+      <span class="muted" style="font-size:12px">Bridge Port:</span>
+      <input id="portInput" type="number" min="1024" max="65535" value="47821" />
+      <button id="savePortBtn" class="btn-sec" style="padding:5px 10px">Save</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
